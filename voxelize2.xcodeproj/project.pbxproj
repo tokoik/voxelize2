@@ -1,0 +1,198 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 42;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		7D7373310FEC8CAF00CD26D5 /* GLUT.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D7373300FEC8CAF00CD26D5 /* GLUT.framework */; };
+		7D7373350FEC8CBA00CD26D5 /* OpenGL.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D7373340FEC8CBA00CD26D5 /* OpenGL.framework */; };
+		7DAAF2E810829EDE003642BF /* shadersource.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7DAAF2E610829EDE003642BF /* shadersource.cpp */; };
+		7DAAF30D10829F9D003642BF /* voxelize.frag in Resources */ = {isa = PBXBuildFile; fileRef = 7DAAF2ED10829EF9003642BF /* voxelize.frag */; };
+		7DAAF30E10829F9D003642BF /* voxelize.vert in Resources */ = {isa = PBXBuildFile; fileRef = 7DAAF2EE10829EF9003642BF /* voxelize.vert */; };
+		7DAAF5A510834B3A003642BF /* voxelize2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7DAAF5A410834B3A003642BF /* voxelize2.cpp */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		7D7373290FEC860400CD26D5 /* voxelize2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = voxelize2.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7D73732C0FEC860400CD26D5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		7D7373300FEC8CAF00CD26D5 /* GLUT.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GLUT.framework; path = /System/Library/Frameworks/GLUT.framework; sourceTree = "<absolute>"; };
+		7D7373340FEC8CBA00CD26D5 /* OpenGL.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = OpenGL.framework; path = /System/Library/Frameworks/OpenGL.framework; sourceTree = "<absolute>"; };
+		7DAAF2E610829EDE003642BF /* shadersource.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = shadersource.cpp; sourceTree = "<group>"; };
+		7DAAF2E710829EDE003642BF /* shadersource.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = shadersource.h; sourceTree = "<group>"; };
+		7DAAF2ED10829EF9003642BF /* voxelize.frag */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.glsl; path = voxelize.frag; sourceTree = "<group>"; };
+		7DAAF2EE10829EF9003642BF /* voxelize.vert */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.glsl; path = voxelize.vert; sourceTree = "<group>"; };
+		7DAAF5A410834B3A003642BF /* voxelize2.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = voxelize2.cpp; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7D7373270FEC860400CD26D5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7D7373310FEC8CAF00CD26D5 /* GLUT.framework in Frameworks */,
+				7D7373350FEC8CBA00CD26D5 /* OpenGL.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		7D73731A0FEC85D400CD26D5 = {
+			isa = PBXGroup;
+			children = (
+				7DAAF5A410834B3A003642BF /* voxelize2.cpp */,
+				7DAAF2ED10829EF9003642BF /* voxelize.frag */,
+				7DAAF2EE10829EF9003642BF /* voxelize.vert */,
+				7DAAF2E610829EDE003642BF /* shadersource.cpp */,
+				7DAAF2E710829EDE003642BF /* shadersource.h */,
+				7D7373340FEC8CBA00CD26D5 /* OpenGL.framework */,
+				7D7373300FEC8CAF00CD26D5 /* GLUT.framework */,
+				7D73732A0FEC860400CD26D5 /* Products */,
+				7D73732C0FEC860400CD26D5 /* Info.plist */,
+			);
+			sourceTree = "<group>";
+		};
+		7D73732A0FEC860400CD26D5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7D7373290FEC860400CD26D5 /* voxelize2.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7D7373280FEC860400CD26D5 /* voxelize2 */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7D73732F0FEC860500CD26D5 /* Build configuration list for PBXNativeTarget "voxelize2" */;
+			buildPhases = (
+				7D7373250FEC860400CD26D5 /* Resources */,
+				7D7373260FEC860400CD26D5 /* Sources */,
+				7D7373270FEC860400CD26D5 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = voxelize2;
+			productName = voxelize2;
+			productReference = 7D7373290FEC860400CD26D5 /* voxelize2.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7D73731C0FEC85D400CD26D5 /* Project object */ = {
+			isa = PBXProject;
+			buildConfigurationList = 7D73731F0FEC85D400CD26D5 /* Build configuration list for PBXProject "voxelize2" */;
+			compatibilityVersion = "Xcode 2.4";
+			hasScannedForEncodings = 0;
+			mainGroup = 7D73731A0FEC85D400CD26D5;
+			productRefGroup = 7D73732A0FEC860400CD26D5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7D7373280FEC860400CD26D5 /* voxelize2 */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7D7373250FEC860400CD26D5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7DAAF30D10829F9D003642BF /* voxelize.frag in Resources */,
+				7DAAF30E10829F9D003642BF /* voxelize.vert in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7D7373260FEC860400CD26D5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7DAAF2E810829EDE003642BF /* shadersource.cpp in Sources */,
+				7DAAF5A510834B3A003642BF /* voxelize2.cpp in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		7D73731D0FEC85D400CD26D5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COPY_PHASE_STRIP = NO;
+			};
+			name = Debug;
+		};
+		7D73731E0FEC85D400CD26D5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COPY_PHASE_STRIP = YES;
+			};
+			name = Release;
+		};
+		7D73732D0FEC860500CD26D5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COPY_PHASE_STRIP = NO;
+				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				INFOPLIST_FILE = Info.plist;
+				INSTALL_PATH = "$(HOME)/Applications";
+				OTHER_LDFLAGS = "";
+				PREBINDING = NO;
+				PRODUCT_NAME = voxelize2;
+			};
+			name = Debug;
+		};
+		7D73732E0FEC860500CD26D5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COPY_PHASE_STRIP = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				GCC_ENABLE_FIX_AND_CONTINUE = NO;
+				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				INFOPLIST_FILE = Info.plist;
+				INSTALL_PATH = "$(HOME)/Applications";
+				OTHER_LDFLAGS = "";
+				PREBINDING = NO;
+				PRODUCT_NAME = voxelize2;
+				ZERO_LINK = NO;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7D73731F0FEC85D400CD26D5 /* Build configuration list for PBXProject "voxelize2" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7D73731D0FEC85D400CD26D5 /* Debug */,
+				7D73731E0FEC85D400CD26D5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7D73732F0FEC860500CD26D5 /* Build configuration list for PBXNativeTarget "voxelize2" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7D73732D0FEC860500CD26D5 /* Debug */,
+				7D73732E0FEC860500CD26D5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 7D73731C0FEC85D400CD26D5 /* Project object */;
+}
