@@ -1,115 +1,22 @@
 #include <stdio.h>
 #include <stdlib.h>
-#if defined(WIN32)
-//#  pragma comment(linker, "/subsystem:\"windows\" /entry:\"mainCRTStartup\"")
-#  pragma comment(lib, "glew32.lib")
-#  include "glew.h"
-#  include "glut.h"
-#  include "glext.h"
-#elif defined(__APPLE__) || defined(MACOSX)
-#  include <GLUT/glut.h>
-#else
-#  define GL_GLEXT_PROTOTYPES
-#  include <GL/glut.h>
-#endif
 
-#ifdef DEBUG
-static void CheckFramebufferStatus(void)
-{
-  GLenum status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
-
-  switch (status) {
-  case GL_FRAMEBUFFER_COMPLETE_EXT:
-    break;
-  case GL_FRAMEBUFFER_UNSUPPORTED_EXT:
-    fprintf(stderr, "Unsupported framebuffer format\n");
-    break;
-  case GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT_EXT:
-    fprintf(stderr, "Framebuffer incomplete, missing attachment\n");
-    break;
-  case GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT_EXT:
-    fprintf(stderr, "Framebuffer incomplete, duplicate attachment\n");
-    break;
-  case GL_FRAMEBUFFER_INCOMPLETE_DIMENSIONS_EXT:
-    fprintf(stderr, "Framebuffer incomplete, attached images must have same dimensions\n");
-    break;
-  case GL_FRAMEBUFFER_INCOMPLETE_FORMATS_EXT:
-    fprintf(stderr, "Framebuffer incomplete, attached images must have same format\n");
-    break;
-  case GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER_EXT:
-    fprintf(stderr, "Framebuffer incomplete, missing draw buffer\n");
-    break;
-  case GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER_EXT:
-    fprintf(stderr, "Framebuffer incomplete, missing read buffer\n");
-    break;
-  default:
-    fprintf(stderr, "Programming error; will fail on all hardware: %04x\n", status);
-    break;
-  }
-}
-
-static void CheckOpenGLError(const char *str)
-{
-  GLenum error = glGetError();
-
-  switch (error) {
-  case GL_NO_ERROR:
-    break;
-  case GL_INVALID_ENUM:
-    fprintf(stderr, "%s: An unacceptable value is specified for an enumerated argument\n", str);
-    break;
-  case GL_INVALID_VALUE:
-    fprintf(stderr, "%s: A numeric argument is out of range\n", str);
-    break;
-  case GL_INVALID_OPERATION:
-    fprintf(stderr, "%s: The specified operation is not allowed in the current state\n", str);
-    break;
-  case GL_STACK_OVERFLOW:
-    fprintf(stderr, "%s: This command would cause a stack overflow\n", str);
-    break;
-  case GL_STACK_UNDERFLOW:
-    fprintf(stderr, "%s: This command would cause a a stack underflow\n", str);
-    break;
-  case GL_OUT_OF_MEMORY:
-    fprintf(stderr, "%s: There is not enough memory left to execute the command\n", str);
-    break;
-  case GL_TABLE_TOO_LARGE:
-    fprintf(stderr, "%s: The specified table exceeds the implementation's maximum supported table size\n", str);
-    break;
-#  ifndef GL_INVALID_FRAMEBUFFER_OPERATION
-#    define GL_INVALID_FRAMEBUFFER_OPERATION 0x0506
-#  endif
-  case GL_INVALID_FRAMEBUFFER_OPERATION:
-    fprintf(stderr, "%s: The specified operation is not allowed current frame buffer\n", str);
-    break;
-  default:
-    fprintf(stderr, "%s: An OpenGL error has occured: 0x%04x\n", str, error);
-    break;
-  }
-}
-#else
-#  define CheckFramebufferStatus()
-#  define CheckOpenGLError(str)
-#endif
+#include "gg.h"
+using namespace gg;
 
 /*
-** ã‚·ã‚§ãƒ¼ãƒ€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
-*/
-#include "shadersource.h"
-
-/*
-** ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®ã‚µã‚¤ã‚¯ãƒ«ï¼ˆãƒŸãƒªç§’ï¼‰
+** ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌƒTƒCƒNƒ‹iƒ~ƒŠ•bj
 */
 #define CYCLE 5000
 
 /*
-** å¢ƒç•Œç®±
+** ‹«ŠE” 
 */
 static GLdouble pmin[] = { -1.0, -1.0, -1.0 };
 static GLdouble pmax[] = {  1.0,  1.0,  1.0 };
 
 /*
-** ãƒœãƒªãƒ¥ãƒ¼ãƒ ã®å¤§ãã•
+** ƒ{ƒŠƒ…[ƒ€‚Ì‘å‚«‚³
 */
 #define SLICEX 256
 #define SLICEY 256
@@ -117,14 +24,14 @@ static GLdouble pmax[] = {  1.0,  1.0,  1.0 };
 static GLubyte volume[SLICEX * SLICEY * SLICEZ];
 
 /*
-** ãƒœã‚¯ã‚»ãƒ«åŒ–
+** ƒ{ƒNƒZƒ‹‰»
 */
 static void voxelize(const GLdouble pmin[], const GLdouble pmax[],
                      GLuint sx, GLuint sy, GLuint sz,
                      GLubyte *v)
 {
   /*
-  ** ã‚¹ãƒ†ãƒƒãƒ—ï¼‘ï¼šï¼–æ–¹å‘ã‹ã‚‰ãƒ‡ãƒ—ã‚¹ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’ä½œæˆã™ã‚‹
+  ** ƒXƒeƒbƒv‚PF‚U•ûŒü‚©‚çƒfƒvƒXƒeƒNƒXƒ`ƒƒ‚ğì¬‚·‚é
   */
   static const GLfloat view[][16] = {
     { /* (x, y, z) -> (y, z, x) */
@@ -166,28 +73,26 @@ static void voxelize(const GLdouble pmin[], const GLdouble pmax[],
   };
   GLuint dtex[6], dfb[6], rb;
 
-  /* éš é¢æ¶ˆå»å‡¦ç†ã‚’è¡Œã† */
+  /* ‰B–ÊÁ‹ˆ—‚ğs‚¤ */
   glEnable(GL_DEPTH_TEST);
 
-  /* ãƒ‡ãƒ—ã‚¹ãƒ†ã‚¯ã‚¹ãƒãƒ£ç”¨ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç”Ÿæˆã™ã‚‹ */
+  /* ƒfƒvƒXƒeƒNƒXƒ`ƒƒ—p‚ÌƒeƒNƒXƒ`ƒƒƒIƒuƒWƒFƒNƒg‚ğ¶¬‚·‚é */
   glGenTextures(6, dtex);
 
-  /* ãƒ‡ãƒ—ã‚¹ãƒ†ã‚¯ã‚¹ãƒãƒ£ç”¨ã®ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç”Ÿæˆã™ã‚‹ */
+  /* ƒfƒvƒXƒeƒNƒXƒ`ƒƒ—p‚ÌƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğ¶¬‚·‚é */
   glGenFramebuffersEXT(6, dfb);
 
-  /* ãƒ‡ãƒ—ã‚¹ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’ï¼–æ–¹å‘ã‹ã‚‰ä½œæˆã™ã‚‹ */
+  /* ƒfƒvƒXƒeƒNƒXƒ`ƒƒ‚ğ‚U•ûŒü‚©‚çì¬‚·‚é */
   for (int i = 0; i < 6; ++i) {
     int j = i / 2, k = i & 1;
  
-    /* ãƒ†ã‚¯ã‚¹ãƒãƒ£ãƒ¦ãƒ‹ãƒƒãƒˆã‚’æŒ‡å®šã™ã‚‹ */
+    /* ƒeƒNƒXƒ`ƒƒƒ†ƒjƒbƒg‚ğw’è‚·‚é */
     glActiveTexture(GL_TEXTURE0 + i);
-    CheckOpenGLError("ActiveTexture");
 
-    /* ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’çµåˆã™ã‚‹ */
+    /* ƒeƒNƒXƒ`ƒƒ‚ğŒ‹‡‚·‚é */
     glBindTexture(GL_TEXTURE_2D, dtex[i]);
-    CheckOpenGLError("BindTexture");
 
-    /* ãƒ‡ãƒ—ã‚¹ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’å‰²ã‚Šå½“ã¦ã‚‹ */
+    /* ƒfƒvƒXƒeƒNƒXƒ`ƒƒ‚ğŠ„‚è“–‚Ä‚é */
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -197,158 +102,102 @@ static void voxelize(const GLdouble pmin[], const GLdouble pmax[],
     glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_LUMINANCE);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, vp[j][0], vp[j][1],
       0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, NULL);
-    CheckOpenGLError("TexImage2D");
 
-    /* ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’çµåˆã™ã‚‹ */
+    /* ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğŒ‹‡‚·‚é */
     glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, dfb[i]);
-    CheckOpenGLError("BindFramebuffer");
 
-    /* ã‚«ãƒ©ãƒ¼ãƒãƒƒãƒ•ã‚¡ã¯ä½¿ç”¨ã—ãªã„ */
+    /* ƒJƒ‰[ƒoƒbƒtƒ@‚Íg—p‚µ‚È‚¢ */
     glReadBuffer(GL_NONE);
     glDrawBuffer(GL_NONE);
 
-    /* ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«ãƒ‡ãƒ—ã‚¹ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’çµåˆã™ã‚‹ */
+    /* ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ÉƒfƒvƒXƒeƒNƒXƒ`ƒƒ‚ğŒ‹‡‚·‚é */
     glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT,
       GL_TEXTURE_2D, dtex[i], 0);
-    CheckOpenGLError("FramebufferTexture");
-    CheckFramebufferStatus();
   
-    /* ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã‚’ãƒ†ã‚¯ã‚¹ãƒãƒ£ã®å¤§ãã•ã«ä¸€è‡´ã•ã›ã‚‹ */
+    /* ƒrƒ…[ƒ|[ƒg‚ğƒeƒNƒXƒ`ƒƒ‚Ì‘å‚«‚³‚Éˆê’v‚³‚¹‚é */
     glViewport(0, 0, vp[j][0], vp[j][1]);
 
-    /* å¢ƒç•Œç®±ã‚’è¨­å®šã™ã‚‹ */
+    /* ‹«ŠE” ‚ğİ’è‚·‚é */
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     glOrtho(bb[j][0], bb[j][1], bb[j][2], bb[j][3], bb[j][4], bb[j][5]);
   
-    /* è¦–ç·šå‘ãã‚’å¤‰ãˆã‚‹ */
+    /* ‹üŒü‚«‚ğ•Ï‚¦‚é */
     glMatrixMode(GL_MODELVIEW);
     glLoadMatrixf(view[j]);
 
-    /* ãƒ‡ãƒ—ã‚¹ãƒãƒƒãƒ•ã‚¡æ¶ˆå» */
+    /* ƒfƒvƒXƒoƒbƒtƒ@Á‹ */
     glDepthFunc(dfunc[k]);
     glClearDepth((GLclampd)k);
     glClear(GL_DEPTH_BUFFER_BIT);
-    CheckOpenGLError("Clear");
 
-    /* å›³å½¢è¡¨ç¤º */
+    /* }Œ`•\¦ */
     //glutSolidSphere(1.0, 32, 16);
     glutSolidTorus(0.3, 0.7, 32, 32);
     glFlush();
-    CheckOpenGLError("draw");
   }
 
-  /* ãƒ‡ãƒ—ã‚¹ãƒ†ã‚¯ã‚¹ãƒãƒ£ã®çµåˆã‚’è§£é™¤ã™ã‚‹ */
+  /* ƒfƒvƒXƒeƒNƒXƒ`ƒƒ‚ÌŒ‹‡‚ğ‰ğœ‚·‚é */
   glBindTexture(GL_TEXTURE_2D, 0);
 
-  /* æ–­é¢æŠ½å‡ºç”¨ã®ãƒ¬ãƒ³ãƒ€ãƒ¼ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç”Ÿæˆã—ã¦çµåˆã™ã‚‹ */
+  /* ’f–Ê’Šo—p‚ÌƒŒƒ“ƒ_[ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğ¶¬‚µ‚ÄŒ‹‡‚·‚é */
   glGenRenderbuffersEXT(1, &rb);
   glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, rb);
   
-  /* ãƒ¬ãƒ³ãƒ€ãƒ¼ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ãƒ¡ãƒ¢ãƒªã‚’å‰²ã‚Šå½“ã¦ã‚‹ */
+  /* ƒŒƒ“ƒ_[ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚Ìƒƒ‚ƒŠ‚ğŠ„‚è“–‚Ä‚é */
   glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_RGB, sx, sy);
-  CheckOpenGLError("RenderbufferStorage");
 
-  /* æœ€å¾Œã®ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ dfb[5] ã«ãƒ¬ãƒ³ãƒ€ãƒ¼ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’çµåˆã™ã‚‹ */
+  /* ÅŒã‚ÌƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg dfb[5] ‚ÉƒŒƒ“ƒ_[ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğŒ‹‡‚·‚é */
   glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT,
     GL_RENDERBUFFER_EXT, rb);
-  CheckOpenGLError("FramebufferRenderbuffer");
-  CheckFramebufferStatus();
 
-  /* ãƒ¬ãƒ³ãƒ€ãƒ¼ãƒãƒƒãƒ•ã‚¡ã«ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°ã™ã‚‹ */
+  /* ƒŒƒ“ƒ_[ƒoƒbƒtƒ@‚ÉƒŒƒ“ƒ_ƒŠƒ“ƒO‚·‚é */
   glReadBuffer(GL_COLOR_ATTACHMENT0_EXT);
   glDrawBuffer(GL_COLOR_ATTACHMENT0_EXT);
 
   /*
-  ** ã‚¹ãƒ†ãƒƒãƒ—ï¼’ï¼šã‚¯ãƒªãƒƒãƒ”ãƒ³ã‚°ç©ºé–“ã‚’ã‚¹ã‚­ãƒ£ãƒ³ã—ã¦ãƒ‡ãƒ¼ã‚¿ã‚’èª­ã¿å‡ºã™
+  ** ƒXƒeƒbƒv‚QFƒNƒŠƒbƒsƒ“ƒO‹óŠÔ‚ğƒXƒLƒƒƒ“‚µ‚Äƒf[ƒ^‚ğ“Ç‚İo‚·
   */
-  GLuint vertShader, fragShader, gl2Program;
-  GLint compiled, linked;
+  GLuint gl2Program = ggLoadShader("voxelize.vert", "voxelize.frag");
 
-  /* ã‚·ã‚§ãƒ¼ãƒ€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ä½œæˆã™ã‚‹ */
-  vertShader = glCreateShader(GL_VERTEX_SHADER);
-  fragShader = glCreateShader(GL_FRAGMENT_SHADER);
-
-  /* ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚’èª­ã¿è¾¼ã‚€ */
-  if (readShaderSource(vertShader, "voxelize.vert")) exit(1);
-  if (readShaderSource(fragShader, "voxelize.frag")) exit(1);
-
-  /* ãƒãƒ¼ãƒ†ãƒƒã‚¯ã‚¹ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚’ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«ã™ã‚‹ */
-  glCompileShader(vertShader);
-  glGetShaderiv(vertShader, GL_COMPILE_STATUS, &compiled);
-  printShaderInfoLog(vertShader);
-  if (compiled == GL_FALSE) {
-    fprintf(stderr, "Compile error in vertex shader.\n");
-    exit(1);
-  }
-
-  /* ãƒ•ãƒ©ã‚°ãƒ¡ãƒ³ãƒˆã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚’ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«ã™ã‚‹ */
-  glCompileShader(fragShader);
-  glGetShaderiv(fragShader, GL_COMPILE_STATUS, &compiled);
-  printShaderInfoLog(fragShader);
-  if (compiled == GL_FALSE) {
-    fprintf(stderr, "Compile error in fragment shader.\n");
-    exit(1);
-  }
-
-  /* ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ä½œæˆã™ã‚‹ */
-  gl2Program = glCreateProgram();
-
-  /* ã‚·ã‚§ãƒ¼ãƒ€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ã‚·ã‚§ãƒ¼ãƒ€ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã«ç™»éŒ²ã™ã‚‹ */
-  glAttachShader(gl2Program, vertShader);
-  glAttachShader(gl2Program, fragShader);
-
-  /* ã‚·ã‚§ãƒ¼ãƒ€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å‰Šé™¤ã™ã‚‹ */
-  glDeleteShader(vertShader);
-  glDeleteShader(fragShader);
-
-  /* ã‚·ã‚§ãƒ¼ãƒ€ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚’ãƒªãƒ³ã‚¯ã™ã‚‹ */
-  glLinkProgram(gl2Program);
-  glGetProgramiv(gl2Program, GL_LINK_STATUS, &linked);
-  printProgramInfoLog(gl2Program);
-  if (linked == GL_FALSE) {
-    fprintf(stderr, "Link error.\n");
-    exit(1);
-  }
-
-  /* ã‚·ã‚§ãƒ¼ãƒ€ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚’ä½¿ã† */
+  /* ƒVƒF[ƒ_ƒvƒƒOƒ‰ƒ€‚ğg‚¤ */
   glUseProgram(gl2Program);
 
-  /* ã‚µãƒ³ãƒ—ãƒ©ã«ãƒ†ã‚¯ã‚¹ãƒãƒ£ãƒ¦ãƒ‹ãƒƒãƒˆã‚’å¯¾å¿œä»˜ã‘ã‚‹ */
+  /* ƒTƒ“ƒvƒ‰‚ÉƒeƒNƒXƒ`ƒƒƒ†ƒjƒbƒg‚ğ‘Î‰•t‚¯‚é */
   glUniform1i(glGetUniformLocation(gl2Program, "yzxn"), 0);
   glUniform1i(glGetUniformLocation(gl2Program, "yzxp"), 1);
   glUniform1i(glGetUniformLocation(gl2Program, "zxyn"), 2);
   glUniform1i(glGetUniformLocation(gl2Program, "zxyp"), 3);
   glUniform1i(glGetUniformLocation(gl2Program, "xyzn"), 4);
 
-  /* èƒŒæ™¯ã‚’é»’ã«ã™ã‚‹ */
+  /* ”wŒi‚ğ•‚É‚·‚é */
   glClearColor(0.0, 0.0, 0.0, 1.0);
 
-  /* æŠ•å½±å¤‰æ›è¡Œåˆ—ã‚’åˆæœŸåŒ–ã™ã‚‹ */
+  /* “Š‰e•ÏŠ·s—ñ‚ğ‰Šú‰»‚·‚é */
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
 
-  /* ãƒ¢ãƒ‡ãƒ«ãƒ“ãƒ¥ãƒ¼å¤‰æ›è¡Œåˆ—ã‚’åˆæœŸåŒ–ã™ã‚‹ */
+  /* ƒ‚ƒfƒ‹ƒrƒ…[•ÏŠ·s—ñ‚ğ‰Šú‰»‚·‚é */
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
 
-  /* ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã‚’ãƒœãƒªãƒ¥ãƒ¼ãƒ ã® xy å¹³é¢ã®å¤§ãã•ã«ä¸€è‡´ã•ã›ã‚‹ */
+  /* ƒrƒ…[ƒ|[ƒg‚ğƒ{ƒŠƒ…[ƒ€‚Ì xy •½–Ê‚Ì‘å‚«‚³‚Éˆê’v‚³‚¹‚é */
   glViewport(0, 0, sx, sy);
 
-  /* é ãã«ã‚ã‚‹ç‰©ä½“ã‚’å„ªå…ˆã™ã‚‹ */
+  /* ‰“‚­‚É‚ ‚é•¨‘Ì‚ğ—Dæ‚·‚é */
   glDepthFunc(GL_GEQUAL);
 
-  /* ãƒ‡ãƒ—ã‚¹ãƒãƒƒãƒ•ã‚¡ã‚’æ›´æ–°ã—ãªã„ */
+  /* ƒfƒvƒXƒoƒbƒtƒ@‚ğXV‚µ‚È‚¢ */
   glDepthMask(GL_FALSE);
 
-  /* ã‚¯ãƒªãƒƒãƒ”ãƒ³ã‚°ç©ºé–“ã‚’ã‚¹ã‚­ãƒ£ãƒ³ã™ã‚‹ */
+  /* ƒNƒŠƒbƒsƒ“ƒO‹óŠÔ‚ğƒXƒLƒƒƒ“‚·‚é */
   for (GLuint z = 0; z < sz; ++z) {
     GLdouble offset = 2.0 * ((GLdouble)z + 0.5) / (GLdouble)sz - 1.0;
   
-    /* ä½•ã‚‚ç„¡ã„ã¨ã“ã‚ã¯é»’ã«ã™ã‚‹ */
+    /* ‰½‚à–³‚¢‚Æ‚±‚ë‚Í•‚É‚·‚é */
     glClear(GL_COLOR_BUFFER_BIT);
   
-    /* è¦–é‡ç©ºé–“ã„ã£ã±ã„ã«ãƒãƒªã‚´ãƒ³ã‚’æã */
+    /* ‹–ì‹óŠÔ‚¢‚Á‚Ï‚¢‚Éƒ|ƒŠƒSƒ“‚ğ•`‚­ */
     glBegin(GL_TRIANGLE_FAN);
     glVertex3d(-1.0, -1.0, offset);
     glVertex3d( 1.0, -1.0, offset);
@@ -356,44 +205,42 @@ static void voxelize(const GLdouble pmin[], const GLdouble pmax[],
     glVertex3d(-1.0,  1.0, offset);
     glEnd();
     glFlush();
-    CheckOpenGLError("scan");
 
-    /* ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°ã•ã‚ŒãŸãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’å–ã‚Šå‡ºã™ */
+    /* ƒŒƒ“ƒ_ƒŠƒ“ƒO‚³‚ê‚½ƒeƒNƒXƒ`ƒƒ‚ğæ‚èo‚· */
     glReadPixels(0, 0, sx, sy, GL_RED, GL_UNSIGNED_BYTE,
       v + sx * sy * z);
-		CheckOpenGLError("ReadPixels");
   }
 
-  /* ãƒ‡ãƒ—ã‚¹ãƒãƒƒãƒ•ã‚¡ã®æ›´æ–°ã‚’æœ‰åŠ¹ã«ã™ã‚‹ */
+  /* ƒfƒvƒXƒoƒbƒtƒ@‚ÌXV‚ğ—LŒø‚É‚·‚é */
   glDepthMask(GL_TRUE);
 
-  /* å¥¥è¡Œãã®æ¯”è¼ƒé–¢æ•°ã‚’åˆæœŸå€¤ã«æˆ»ã™ */
+  /* ‰œs‚«‚Ì”äŠrŠÖ”‚ğ‰Šú’l‚É–ß‚· */
   glDepthFunc(GL_LESS);
 
-  /* å›ºå®šæ©Ÿèƒ½ã«æˆ»ã™ */
+  /* ŒÅ’è‹@”\‚É–ß‚· */
   glUseProgram(0);
 
-  /* ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’è§£é™¤ã™ã‚‹ */
+  /* ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğ‰ğœ‚·‚é */
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
-  /* ãƒ‡ãƒ—ã‚¹ãƒ†ã‚¯ã‚¹ãƒãƒ£ç”¨ã®ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å‰Šé™¤ã™ã‚‹ */
+  /* ƒfƒvƒXƒeƒNƒXƒ`ƒƒ—p‚ÌƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğíœ‚·‚é */
   glDeleteFramebuffersEXT(6, dfb);
 
-  /* æ–­é¢æŠ½å‡ºç”¨ã®ãƒ¬ãƒ³ãƒ€ãƒ¼ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å‰Šé™¤ã™ã‚‹ */
+  /* ’f–Ê’Šo—p‚ÌƒŒƒ“ƒ_[ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğíœ‚·‚é */
   glDeleteRenderbuffersEXT(1, &rb);
 
-  /* ãƒ‡ãƒ—ã‚¹ãƒ†ã‚¯ã‚¹ãƒãƒ£ç”¨ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å‰Šé™¤ã™ã‚‹ */
+  /* ƒfƒvƒXƒeƒNƒXƒ`ƒƒ—p‚ÌƒeƒNƒXƒ`ƒƒƒIƒuƒWƒFƒNƒg‚ğíœ‚·‚é */
   glDeleteTextures(6, dtex);
 
-  /* ãƒ†ã‚¯ã‚¹ãƒãƒ£ãƒ¦ãƒ‹ãƒƒãƒˆã‚’åˆæœŸå€¤ã«æˆ»ã™ */
+  /* ƒeƒNƒXƒ`ƒƒƒ†ƒjƒbƒg‚ğ‰Šú’l‚É–ß‚· */
   glActiveTexture(GL_TEXTURE0);
 
-  /* éš é¢æ¶ˆå»å‡¦ç†ã¯è¡Œã‚ãªã„ã‚ˆã†ã«ã™ã‚‹ */
+  /* ‰B–ÊÁ‹ˆ—‚Ís‚í‚È‚¢‚æ‚¤‚É‚·‚é */
   glDisable(GL_DEPTH_TEST);
 }
 
 /*
-** ç”»é¢è¡¨ç¤º
+** ‰æ–Ê•\¦
 */
 static void display(void)
 {
@@ -407,7 +254,7 @@ static void display(void)
 }
 
 /*
-** ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
+** ƒAƒjƒ[ƒVƒ‡ƒ“
 */
 static void idle(void)
 {
@@ -415,12 +262,12 @@ static void idle(void)
 }
 
 /*
-** åˆæœŸè¨­å®š
+** ‰Šúİ’è
 */
 static void init(void)
 {
 #if defined(WIN32)
-  /* GLEW ã®åˆæœŸåŒ– */
+  /* GLEW ‚Ì‰Šú‰» */
   GLenum err = glewInit();
   if (err != GLEW_OK) {
     fprintf(stderr, "Error: %s\n", glewGetErrorString(err));
@@ -428,16 +275,16 @@ static void init(void)
   }
 #endif
 
-  /* ãƒœã‚¯ã‚»ãƒ«åŒ– */
+  /* ƒ{ƒNƒZƒ‹‰» */
   voxelize(pmin, pmax, SLICEX, SLICEY, SLICEZ, volume);
 
-  /* åˆæœŸè¨­å®š */
+  /* ‰Šúİ’è */
   glRasterPos2d(-1.0, -1.0);
   glClearColor(1.0, 0.0, 0.0, 1.0);
 }
 
 /*
-** ãƒ¡ã‚¤ãƒ³ãƒ—ãƒ­ã‚°ãƒ©ãƒ 
+** ƒƒCƒ“ƒvƒƒOƒ‰ƒ€
 */
 int main(int argc, char *argv[])
 {
