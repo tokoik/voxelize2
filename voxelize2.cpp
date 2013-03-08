@@ -93,6 +93,8 @@ static void voxelize(const GLdouble pmin[], const GLdouble pmax[],
     glBindTexture(GL_TEXTURE_2D, dtex[i]);
 
     /* デプステクスチャを割り当てる */
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, vp[j][0], vp[j][1],
+      0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, NULL);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -100,20 +102,17 @@ static void voxelize(const GLdouble pmin[], const GLdouble pmax[],
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_R_TO_TEXTURE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, tfunc[k]);
     glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_LUMINANCE);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, vp[j][0], vp[j][1],
-      0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, NULL);
 
     /* フレームバッファオブジェクトを結合する */
     glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, dfb[i]);
-
-    /* カラーバッファは使用しない */
-    glReadBuffer(GL_NONE);
-    glDrawBuffer(GL_NONE);
 
     /* フレームバッファオブジェクトにデプステクスチャを結合する */
     glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT,
       GL_TEXTURE_2D, dtex[i], 0);
   
+    /* カラーバッファには何も描かない */
+    glDrawBuffer(GL_NONE);
+
     /* ビューポートをテクスチャの大きさに一致させる */
     glViewport(0, 0, vp[j][0], vp[j][1]);
 
@@ -140,8 +139,10 @@ static void voxelize(const GLdouble pmin[], const GLdouble pmax[],
   /* デプステクスチャの結合を解除する */
   glBindTexture(GL_TEXTURE_2D, 0);
 
-  /* 断面抽出用のレンダーバッファオブジェクトを生成して結合する */
+  /* 断面抽出用のレンダーバッファオブジェクトを生成する */
   glGenRenderbuffersEXT(1, &rb);
+
+  /* 断面抽出用のレンダーバッファオブジェクトを結合する */
   glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, rb);
   
   /* レンダーバッファオブジェクトのメモリを割り当てる */
