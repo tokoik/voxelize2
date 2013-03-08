@@ -1,2 +1,2 @@
-shadersource.o: shadersource.cpp shadersource.h
-voxelize2.o: voxelize2.cpp shadersource.h
+gg.o: gg.cpp gg.h
+voxelize2.o: voxelize2.cpp gg.h
