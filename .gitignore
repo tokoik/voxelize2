@@ -1,40 +1,84 @@
-#
-# for Linux
-#
-core
-*.o
-*~
+# CMake build directories
+/build/
+/build-*/
+/out/
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+Makefile
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps/
+/libs/
+
+# Compiled files (fallback if built in-source)
+/summer01
+/core
 a.out
-voxelize2
-#
-# for Mac
-#
-.DS_Store
-build/
-*.xcodeproj/*
-!project.pbxproj
-*.xcuserdatad/
-DerivedData/
-#
-# for Windows
-#
-Debug/
-Release/
-ipch/
-Thumbs.db
+*.o
+*.obj
+!bunny.obj
+*.exe
 *.dll
-!freeglut.dll
-!glew32.dll
+*.so
+*.dylib
+*.a
 *.lib
-!freeglut.lib
-!glew32.lib
-*.ncb
+*.app
+*.d
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Visual Studio / Windows
+.vs/
+/[Dd]ebug/
+/[Rr]elease/
+/x64/
+/[Ww][Ii][Nn]32/
+/ipch/
+/packages/
+*.user
+*.userosscache
 *.suo
-*.v11.suo
-*.vcproj.*.*.user
+*.sln.docstates
+*.ncb
 *.sdf
 *.opensdf
-#
-# anothre stuff
-#
+*.opendb
+*.VC.opendb
+*.VC.db
+*.aps
+*.msi
+
+# Xcode / Mac
+xcuserdata/
+*.xcworkspace/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+/DerivedData/
+.derived-data-log-*
+
+# Editors and Temp files
+.vscode/
+*~
 *.bak
+*.tmp
+*.swp
+*.orig
+*.rej
+*.bmp
+imgui.ini

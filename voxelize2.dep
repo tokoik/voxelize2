@@ -1,2 +1,0 @@
-gg.o: gg.cpp gg.h
-voxelize2.o: voxelize2.cpp gg.h
